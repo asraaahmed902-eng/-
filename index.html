@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>منصة الشات وتصفحي</title>
+<style>
+  :root {
+    --bg: #07090e;
+    --surface: #101520;
+    --card: #131926;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --line: #222b40;
+    --primary: #2563eb;
+    --primary-fg: #ffffff;
+    --danger: #dc2626;
+    --ok: #059669;
+  }
+  body.light-chat {
+    --bg: #ffffff;
+    --surface: #f4f6f9;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --primary: #111827;
+    --primary-fg: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+  /* واجهة تسجيل الدخول البيضاء */
+  #authView {
+    min-height: 100vh;
+    background: #ffffff;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .auth-panel {
+    width: 100%;
+    max-width: 430px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 22px;
+    padding: 22px 18px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.06);
+  }
+  .auth-title-wrap { text-align: center; margin-bottom: 16px; }
+  .auth-title-wrap h1 { font-size: 20px; font-weight: 900; color: #111827; }
+  .auth-title-wrap p { font-size: 12px; color: #6b7280; margin-top: 4px; }
+
+  .tabs-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f3f4f6;
+    padding: 5px;
+    border-radius: 13px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #4b5563;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: #ffffff; color: #111827; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+  .dev-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .dev-box.unlocked {
+    background: #eff6ff;
+    border-color: #2563eb;
+  }
+  .dev-box-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .dev-toggle-btn {
+    border: none;
+    background: #111827;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .dev-box.unlocked .dev-toggle-btn {
+    background: #2563eb;
+  }
+  .dev-box-status {
+    font-size: 11px;
+    font-weight: 800;
+    color: #6b7280;
+  }
+  .dev-box.unlocked .dev-box-status {
+    color: #2563eb;
+  }
+
+  .form-field { margin-bottom: 11px; }
+  .form-field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    font-size: 13px;
+    color: #111827;
+    background: #ffffff;
+    outline: none;
+  }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #2563eb; }
+
+  .btn-dark {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 11px;
+    background: #111827;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  #mainView .btn-dark { background: var(--primary); color: var(--primary-fg); }
+  .btn-light {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-danger {
+    border: none;
+    background: var(--danger);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .auth-feedback {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 18px;
+    text-align: center;
+  }
+
+  /* صفحة الشات وتصفحي */
+  #mainView { display: none; min-height: 100vh; flex-direction: column; position: relative; }
+
+  .ramadan-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    display: none;
+    overflow: hidden;
+  }
+  .ramadan-overlay.active { display: block; }
+  .crescent-drop {
+    position: absolute;
+    top: -36px;
+    animation: dropCrescent linear infinite;
+  }
+  @keyframes dropCrescent {
+    0% { transform: translateY(-36px) rotate(-10deg); }
+    100% { transform: translateY(110vh) rotate(22deg); }
+  }
+
+  .header-bar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .me-box { display: flex; align-items: center; gap: 9px; cursor: pointer; min-width: 0; }
+  .av-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .av-circle img, .av-circle video { width: 100%; height: 100%; object-fit: cover; }
+
+  .header-tools { display: flex; align-items: center; gap: 6px; position: relative; flex-shrink: 0; }
+  .tool-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .popup-menu {
+    position: absolute;
+    top: 44px;
+    left: 0;
+    width: 245px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 12px 26px rgba(0,0,0,0.35);
+    padding: 6px;
+    display: none;
+    z-index: 60;
+  }
+  .popup-menu.open { display: block; }
+  .popup-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    text-align: right;
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .popup-item:hover { background: var(--surface); }
+
+  .badge-wrap { display: inline-flex; align-items: center; vertical-align: middle; margin-right: 4px; }
+
+  /* شاشة الشات الكبيرة السوداء */
+  .stage-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: 1120px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 12px 12px 76px;
+    position: relative;
+    z-index: 5;
+  }
+  .chat-card {
+    flex: 1;
+    min-height: 68vh;
+    background: #07090e;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  body.light-chat .chat-card { background: var(--card); }
+
+  .chat-feed {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* دائرة البروفايل بالصورة فقط بدون اسم */
+  .msg-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .msg-avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .msg-avatar-circle img, .msg-avatar-circle video { width: 100%; height: 100%; object-fit: cover; }
+
+  .bubble-row {
+    flex: 1;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .bubble-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; gap: 8px; flex-wrap: wrap; }
+  .sender-dev-tag { display: inline-flex; align-items: center; font-size: 12px; font-weight: 800; color: #60a5fa; }
+  .bubble-actions { display: inline-flex; align-items: center; gap: 6px; }
+  .mini-pill-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .bubble-time { color: var(--muted); font-size: 11px; }
+  .bubble-text { font-size: 14px; line-height: 1.55; word-break: break-word; }
+
+  /* بانر الرسالة المختار من المعرض وقت التسجيل */
+  .msg-banner-box {
+    margin-top: 8px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #000;
+  }
+  .msg-banner-box img,
+  .msg-banner-box video {
+    width: 100%;
+    max-height: 170px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .stickers-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .sticker-sq {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .sticker-sq img, .sticker-sq video { width: 100%; height: 100%; object-fit: cover; }
+
+  .input-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 10px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  .input-bar input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .send-msg-btn {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 14px;
+    background: var(--primary);
+    color: var(--primary-fg);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* قسم تصفحي */
+  .explore-area { display: none; flex-direction: column; gap: 14px; }
+  .panel-box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+  .yt-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .yt-media-wrap { width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; }
+  .yt-media-wrap video, .yt-media-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .yt-body { padding: 10px 12px; }
+  .yt-title { font-size: 14px; font-weight: 800; line-height: 1.4; margin-bottom: 8px; }
+  .yt-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 8px; }
+  .channel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 4px 8px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .views-pill {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 4px 8px;
+    border-radius: 9px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+
+  /* شريط التنقل السفلي */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .nav-switch {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    padding: 9px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .nav-switch.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+  /* نوافذ منبثقة */
+  .dialog-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 70;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .dialog-bg.open { display: flex; }
+  .dialog-box {
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .dialog-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .banner-img { width: 100%; height: 138px; border-radius: 14px; object-fit: cover; background: #1e293b; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- واجهة تسجيل الدخول البيضاء -->
+<section id="authView">
+  <div class="auth-panel">
+    <div class="auth-title-wrap">
+      <h1>تسجيل الدخول</h1>
+      <p>حفظ تلقائي لبيانات التسجيل • بانر رسالة من المعرض</p>
+    </div>
+
+    <div class="tabs-3">
+      <button type="button" class="tab-btn active" id="modeLoginBtn" onclick="selectMode('login')">تسجيل دخول</button>
+      <button type="button" class="tab-btn" id="modeSignupBtn" onclick="selectMode('signup')">إنشاء حساب</button>
+      <button type="button" class="tab-btn" id="modeRecoverBtn" onclick="selectMode('recover')">استرجاع حساب</button>
+    </div>
+
+    <!-- مفتاح مطورين يعمل في كل الأوضاع -->
+    <div class="dev-box" id="devBoxWrap">
+      <div class="dev-box-top">
+        <button type="button" class="dev-toggle-btn" id="devKeyBtn" onclick="focusDevCode()">مفتاح مطورين</button>
+        <span class="dev-box-status" id="devStatusText">حساب عادي / مطور</span>
+      </div>
+      <input type="text" id="devCodeField" placeholder="اكتب رمز المطورين هنا (أو اتركه فارغاً للعادي)" oninput="verifyDevCode()" style="width:100%;padding:9px 11px;border:1px solid #d1d5db;border-radius:10px;font-size:13px;color:#111827;background:#ffffff;outline:none;" />
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <div id="panelLogin">
+      <div class="form-field">
+        <label>الاسم</label>
+        <input type="text" id="inName" placeholder="اكتب اسمك" oninput="saveDraftForm()" />
+      </div>
+      <div class="form-field">
+        <label>البريد الإلكتروني أو كلمة المرور</label>
+        <input type="text" id="inCred" placeholder="البريد أو كلمة المرور" oninput="saveDraftForm()" />
+      </div>
+      <div class="form-field">
+        <label>بانر الرسالة من المعرض (اختياري للعادي والمطور)</label>
+        <input type="file" id="inMsgBanner" accept="image/*,video/*" />
+      </div>
+      <button type="button" class="btn-dark" id="loginSubmitBtn" onclick="submitLogin()">دخول وحفظ</button>
+    </div>
+
+    <!-- إنشاء حساب -->
+    <div id="panelSignup" style="display:none;">
+      <div class="form-field">
+        <label>الاسم</label>
+        <input type="text" id="upName" placeholder="اكتب اسمك" oninput="saveDraftForm()" />
+      </div>
+      <div class="form-field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="upEmail" placeholder="example@mail.com" oninput="saveDraftForm()" />
+      </div>
+      <div class="form-field">
+        <label>كلمة المرور</label>
+        <input type="password" id="upPass" placeholder="كلمة المرور" oninput="saveDraftForm()" />
+      </div>
+      <div class="form-field">
+        <label>العمر</label>
+        <input type="number" id="upAge" min="5" max="120" placeholder="العمر" oninput="saveDraftForm()" />
+      </div>
+      <div class="form-field">
+        <label>التاريخ</label>
+        <input type="date" id="upDate" onchange="saveDraftForm()" />
+      </div>
+
+      <div id="devSignupExtras" style="display:none;">
+        <div class="form-field">
+          <label>صورة أو فيديو متحرك للمطور</label>
+          <input type="file" id="upAnimAv" accept="image/*,video/*" />
+        </div>
+        <div class="form-field">
+          <label>بانر متحرك مثل اليوتيوبر للمطور</label>
+          <input type="file" id="upAnimBn" accept="image/*,video/*" />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>بانر الرسالة من المعرض (صورة ثابتة أو متحركة للعادي والمطور)</label>
+        <input type="file" id="upMsgBanner" accept="image/*,video/*" />
+      </div>
+
+      <div class="form-field">
+        <label>الصورة الشخصية من المعرض</label>
+        <input type="file" id="upAv" accept="image/*" />
+      </div>
+      <div class="form-field">
+        <label>صورة البانر من المعرض</label>
+        <input type="file" id="upBn" accept="image/*" />
+      </div>
+
+      <button type="button" class="btn-dark" id="signupSubmitBtn" onclick="submitSignup()">حفظ وإنشاء الحساب</button>
+    </div>
+
+    <!-- استرجاع حساب -->
+    <div id="panelRecover" style="display:none;">
+      <div class="form-field">
+        <label>الاسم المحفوظ</label>
+        <input type="text" id="recName" placeholder="اكتب الاسم لاسترجاع الحساب" oninput="saveDraftForm()" />
+      </div>
+      <div class="form-field">
+        <label>تحديث بانر الرسالة من المعرض (اختياري)</label>
+        <input type="file" id="recMsgBanner" accept="image/*,video/*" />
+      </div>
+      <button type="button" class="btn-dark" id="recoverSubmitBtn" onclick="submitRecover()">استرجاع الحساب</button>
+    </div>
+
+    <div class="auth-feedback" id="authFeedback"></div>
+  </div>
+</section>
+
+<!-- صفحة الشات وتصفحي -->
+<section id="mainView">
+  <div class="ramadan-overlay" id="ramadanOverlay"></div>
+
+  <header class="header-bar">
+    <div class="me-box" onclick="showUserProfile(currentMe.id)">
+      <div class="av-circle" id="hdrAv"></div>
+      <div>
+        <div style="font-size:13px;font-weight:800;" id="hdrName"></div>
+        <div style="font-size:11px;color:var(--muted);" id="hdrMeta"></div>
+      </div>
+    </div>
+
+    <div class="header-tools">
+      <button type="button" class="tool-btn" title="اتصال" onclick="showCallDialog()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </button>
+
+      <button type="button" class="tool-btn" title="المحفظة" onclick="showWalletDialog()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/>
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          <circle cx="17" cy="14" r="1.5" fill="currentColor"/>
+        </svg>
+      </button>
+
+      <button type="button" class="tool-btn" title="المزيد" onclick="togglePopup()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>
+        </svg>
+      </button>
+
+      <div class="popup-menu" id="mainPopup">
+        <button type="button" class="popup-item" onclick="toggleThemeColor()">تبديل لون الشات (أسود / أبيض)</button>
+        <button type="button" class="popup-item" onclick="showChannelView(currentMe.id)">قناتي (مثل يوتيوب)</button>
+        <button type="button" class="popup-item" onclick="showNewsDialog()">الأخبار</button>
+        <button type="button" class="popup-item" id="ownerMenuBtn" style="display:none;" onclick="showOwnerDialog()">إعدادات وتحديثات صاحب التطبيق</button>
+        <button type="button" class="popup-item" id="devBanMenuBtn" style="display:none;" onclick="showDevBanDialog()">حظر مستخدم (مطور)</button>
+        <button type="button" class="popup-item" style="color:var(--danger);" onclick="signOutUser()">تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <!-- قسم الشات الأسود -->
+    <div class="chat-card" id="chatCardWrap">
+      <div class="chat-feed" id="chatFeed"></div>
+      <div class="stickers-bar" id="stickersBar"></div>
+      <div class="input-bar">
+        <button type="button" class="tool-btn" title="إضافة ملصق" onclick="showStickerDialog()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>
+          </svg>
+        </button>
+        <input type="text" id="msgInput" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter') postChatMessage()" />
+        <button type="button" class="send-msg-btn" onclick="postChatMessage()">إرسال</button>
+      </div>
+    </div>
+
+    <!-- قسم تصفحي -->
+    <div class="explore-area" id="exploreAreaWrap">
+      <div class="panel-box">
+        <div style="font-weight:800;font-size:14px;margin-bottom:10px;">نشر فيديو أو صورة</div>
+        <div class="form-field">
+          <label>العنوان / الوصف</label>
+          <input type="text" id="feedDesc" placeholder="اكتب عنوان الفيديو أو الصورة" />
+        </div>
+        <div class="form-field">
+          <label>اختر فيديو أو صورة</label>
+          <input type="file" id="feedFile" accept="video/*,image/*" />
+        </div>
+        <button type="button" class="btn-dark" onclick="createFeedPost()">نشر</button>
+      </div>
+      <div class="yt-grid" id="feedContainer"></div>
+    </div>
+  </main>
+
+  <nav class="bottom-bar">
+    <button type="button" class="nav-switch active" id="switchChatBtn" onclick="switchMainTab('chat')">الشات</button>
+    <button type="button" class="nav-switch" id="switchExploreBtn" onclick="switchMainTab('explore')">تصفحي</button>
+  </nav>
+</section>
+
+<!-- نافذة مودال -->
+<div class="dialog-bg" id="dialogBg" onclick="if(event.target===this) closeDialog()">
+  <div class="dialog-box" id="dialogBox"></div>
+</div>
+
+<script>
+const APP_STORAGE_KEY = "CHAT_EXPLORE_STABLE_V13";
+const DEV_KEY_PASS = "222";
+const MAX_MEDIA_CHARS = 750000;
+const mediaMemoryCache = {};
+
+window.addEventListener("error", function(ev) {
+  const fb = document.getElementById("authFeedback");
+  if (fb && document.getElementById("authView").style.display !== "none") {
+    fb.style.color = "#dc2626";
+    fb.textContent = "تم تجاوز خطأ بسيط، أعد المحاولة.";
+  }
+  return false;
+});
+
+function buildSkzArtwork(memberName, accentColor) {
+  const rawSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#090d16"/>
+        <stop offset="100%" stop-color="${accentColor}"/>
+      </linearGradient>
+    </defs>
+    <rect width="240" height="240" rx="28" fill="url(#g)"/>
+    <circle cx="120" cy="95" r="42" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2"/>
+    <path d="M120 58 L130 82 L156 84 L136 101 L142 127 L120 113 L98 127 L104 101 L84 84 L110 82 Z" fill="#ffffff"/>
+    <text x="120" y="174" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="21" font-weight="900">STRAY KIDS</text>
+    <text x="120" y="204" text-anchor="middle" fill="#f3f4f6" font-family="Arial,sans-serif" font-size="16" font-weight="700">${memberName}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(rawSvg);
+}
+
+const SKZ_GIFTS = [
+  { id: "g_bc", title: "هدية ستراي كيدز - بانغ تشان", price: 50, img: buildSkzArtwork("BANG CHAN", "#e11d48") },
+  { id: "g_hj", title: "هدية ستراي كيدز - هيونجين", price: 75, img: buildSkzArtwork("HYUNJIN", "#7c3aed") },
+  { id: "g_fl", title: "هدية ستراي كيدز - فيليكس", price: 100, img: buildSkzArtwork("FELIX", "#0284c7") }
+];
+
+function createInitialStore() {
+  return {
+    users: [],
+    currentUserId: null,
+    draftForm: {
+      inName: "",
+      inCred: "",
+      upName: "",
+      upEmail: "",
+      upPass: "",
+      upAge: "",
+      upDate: "",
+      recName: "",
+      devCode: ""
+    },
+    messages: [
+      {
+        id: "m_start",
+        senderId: "sys",
+        senderName: "النظام",
+        text: "مرحباً بك في الشات. اكتب كلمة رمضان لتفعيل تأثير الهلالات.",
+        sticker: null,
+        msgBanner: null,
+        time: new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" })
+      }
+    ],
+    posts: [],
+    stickers: [
+      { id: "s_1", type: "img", src: buildSkzArtwork("STRAY KIDS", "#2563eb") },
+      { id: "s_2", type: "img", src: buildSkzArtwork("STAY", "#db2777") }
+    ],
+    news: [
+      { id: "n_1", author: "الإدارة", title: "إعلان", body: "أهلاً بكم في قسم الشات وتصفحي.", date: new Date().toLocaleDateString("ar-IQ") }
+    ],
+    bans: {},
+    settings: {
+      updateNote: "تحديث جديد متاح.",
+      ramadan: false,
+      lightChat: false
+    }
+  };
+}
+
+function sanitizeForStorage(obj) {
+  const copy = JSON.parse(JSON.stringify(obj || {}));
+  if (Array.isArray(copy.users)) {
+    copy.users.forEach(u => {
+      if (u.avatar && u.avatar.length > MAX_MEDIA_CHARS) u.avatar = "";
+      if (u.banner && u.banner.length > MAX_MEDIA_CHARS) u.banner = "";
+      if (u.animAvatar && u.animAvatar.length > MAX_MEDIA_CHARS) u.animAvatar = "";
+      if (u.animBanner && u.animBanner.length > MAX_MEDIA_CHARS) u.animBanner = "";
+      if (u.msgBanner && u.msgBanner.src && u.msgBanner.src.length > MAX_MEDIA_CHARS) {
+        u.msgBanner.src = buildSkzArtwork("BANNER", "#2563eb");
+      }
+    });
+  }
+  if (Array.isArray(copy.messages)) {
+    copy.messages = copy.messages.slice(-40).map(m => {
+      const item = { ...m };
+      if (item.msgBanner && item.msgBanner.src && item.msgBanner.src.length > MAX_MEDIA_CHARS) {
+        item.msgBanner.src = buildSkzArtwork("BANNER", "#2563eb");
+      }
+      return item;
+    });
+  }
+  if (Array.isArray(copy.posts)) {
+    copy.posts = copy.posts.slice(0, 12).map(p => {
+      const item = { ...p };
+      if (item.src && item.src.length > MAX_MEDIA_CHARS) {
+        item.src = buildSkzArtwork("MEDIA", "#1d4ed8");
+        item.type = "image";
+      }
+      return item;
+    });
+  }
+  if (Array.isArray(copy.stickers)) {
+    copy.stickers = copy.stickers.slice(-12).map(s => {
+      if (s.src && s.src.length > MAX_MEDIA_CHARS) {
+        return { ...s, type: "img", src: buildSkzArtwork("STICKER", "#7c3aed") };
+      }
+      return s;
+    });
+  }
+  return copy;
+}
+
+function readStore() {
+  try {
+    const raw = localStorage.getItem(APP_STORAGE_KEY);
+    if (!raw) return createInitialStore();
+    const parsed = JSON.parse(raw);
+    return {
+      ...createInitialStore(),
+      ...parsed,
+      draftForm: { ...createInitialStore().draftForm, ...(parsed.draftForm || {}) },
+      settings: { ...createInitialStore().settings, ...(parsed.settings || {}) },
+      bans: parsed.bans && typeof parsed.bans === "object" ? parsed.bans : {}
+    };
+  } catch (err) {
+    return createInitialStore();
+  }
+}
+
+let store = readStore();
+let currentMe = null;
+let currentAuthTab = "login";
+
+function writeStore() {
+  try {
+    const safeObj = sanitizeForStorage(store);
+    localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(safeObj));
+  } catch (err) {
+    try {
+      store.messages = store.messages.slice(-15);
+      store.posts = store.posts.slice(0, 4);
+      localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(sanitizeForStorage(store)));
+    } catch (e2) {}
+  }
+}
+
+function saveDraftForm() {
+  try {
+    store.draftForm = {
+      inName: document.getElementById("inName").value,
+      inCred: document.getElementById("inCred").value,
+      upName: document.getElementById("upName").value,
+      upEmail: document.getElementById("upEmail").value,
+      upPass: document.getElementById("upPass").value,
+      upAge: document.getElementById("upAge").value,
+      upDate: document.getElementById("upDate").value,
+      recName: document.getElementById("recName").value,
+      devCode: document.getElementById("devCodeField").value
+    };
+    writeStore();
+  } catch (e) {}
+}
+
+function restoreDraftForm() {
+  try {
+    const d = store.draftForm || {};
+    document.getElementById("inName").value = d.inName || "";
+    document.getElementById("inCred").value = d.inCred || "";
+    document.getElementById("upName").value = d.upName || "";
+    document.getElementById("upEmail").value = d.upEmail || "";
+    document.getElementById("upPass").value = d.upPass || "";
+    document.getElementById("upAge").value = d.upAge || "";
+    document.getElementById("upDate").value = d.upDate || "";
+    document.getElementById("recName").value = d.recName || "";
+    document.getElementById("devCodeField").value = d.devCode || "";
+    verifyDevCode();
+  } catch (e) {}
+}
+
+function isMarwan(u) {
+  if (!u || !u.name) return false;
+  const clean = u.name.trim();
+  return clean === "مروان" || clean === "مروان خليلي";
+}
+
+function escapeText(v) {
+  return String(v || "").replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
+}
+
+function readFileData(file) {
+  return new Promise(resolve => {
+    if (!file) return resolve("");
+    try {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(file);
+    } catch (e) {
+      resolve("");
+    }
+  });
+}
+
+async function readMediaBanner(file) {
+  if (!file) return null;
+  const src = await readFileData(file);
+  if (!src) return null;
+  const type = file.type && file.type.startsWith("video") ? "video" : "img";
+  const key = "mb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+  mediaMemoryCache[key] = src;
+  return {
+    type,
+    src: src.length > MAX_MEDIA_CHARS ? buildSkzArtwork("BANNER", "#2563eb") : src,
+    memKey: key
+  };
+}
+
+function resolveMediaSrc(obj) {
+  if (!obj) return "";
+  if (obj.memKey && mediaMemoryCache[obj.memKey]) return mediaMemoryCache[obj.memKey];
+  return obj.src || "";
+}
+
+function getBadgeMarkup(u) {
+  if (!u || u.role !== "dev") return "";
+  return `<span class="badge-wrap" title="علامة توثيق مطور">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#2563eb">
+      <path d="M12 2l2.9 2.1 3.6-.3 1.4 3.3 3.1 1.8-.9 3.5.9 3.5-3.1 1.8-1.4 3.3-3.6-.3L12 22l-2.9-2.1-3.6.3-1.4-3.3-3.1-1.8.9-3.5-.9-3.5 3.1-1.8 1.4-3.3 3.6.3L12 2z"/>
+      <path d="M7.5 12.2l3.1 3.1 6.2-6.4" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </span>`;
+}
+
+function getAvatarSrc(u) {
+  if (!u) return "";
+  if (u.role === "dev" && u.animAvatar) return u.animAvatar;
+  return u.avatar || "";
+}
+
+function drawAvatar(u, targetEl) {
+  if (!targetEl) return;
+  if (!u) {
+    targetEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+    return;
+  }
+  const mediaSrc = getAvatarSrc(u);
+  if (!mediaSrc) {
+    targetEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+    return;
+  }
+  if (mediaSrc.startsWith("data:video")) {
+    targetEl.innerHTML = `<video src="${mediaSrc}" autoplay loop muted playsinline></video>`;
+  } else {
+    targetEl.innerHTML = `<img src="${mediaSrc}" alt="" />`;
+  }
+}
+
+/* الدخول والمطورين */
+function selectMode(mode) {
+  currentAuthTab = mode;
+  document.getElementById("modeLoginBtn").classList.toggle("active", mode === "login");
+  document.getElementById("modeSignupBtn").classList.toggle("active", mode === "signup");
+  document.getElementById("modeRecoverBtn").classList.toggle("active", mode === "recover");
+
+  document.getElementById("panelLogin").style.display = mode === "login" ? "block" : "none";
+  document.getElementById("panelSignup").style.display = mode === "signup" ? "block" : "none";
+  document.getElementById("panelRecover").style.display = mode === "recover" ? "block" : "none";
+  document.getElementById("devBoxWrap").style.display = "block";
+
+  verifyDevCode();
+  showAuthFeedback("");
+}
+
+function focusDevCode() {
+  const inp = document.getElementById("devCodeField");
+  if (!inp) return;
+  if (!inp.value.trim()) {
+    inp.value = DEV_KEY_PASS;
+  }
+  inp.focus();
+  verifyDevCode();
+  saveDraftForm();
+}
+
+function verifyDevCode() {
+  const inp = document.getElementById("devCodeField");
+  if (!inp) return;
+  const val = inp.value.trim();
+  const ok = (val === DEV_KEY_PASS);
+  document.getElementById("devBoxWrap").classList.toggle("unlocked", ok);
+  document.getElementById("devStatusText").textContent = ok ? "مفعل (مطور)" : "حساب عادي";
+  document.getElementById("devSignupExtras").style.display = (currentAuthTab === "signup" && ok) ? "block" : "none";
+}
+
+function showAuthFeedback(msg, isErr = true) {
+  const el = document.getElementById("authFeedback");
+  el.style.color = isErr ? "#dc2626" : "#059669";
+  el.textContent = msg;
+}
+
+function getOrCreateMarwan(nameText, emailText = "", passText = "", msgBannerObj = null) {
+  let u = store.users.find(x => isMarwan(x));
+  if (!u) {
+    u = {
+      id: "u_marwan_owner",
+      name: nameText.trim(),
+      email: emailText || "marwan@owner.local",
+      pass: passText || "owner",
+      age: "",
+      date: "",
+      role: "dev",
+      avatar: "",
+      banner: "",
+      animAvatar: "",
+      animBanner: "",
+      msgBanner: msgBannerObj || null,
+      wallet: 999999,
+      msgCount: 150,
+      followers: []
+    };
+    store.users.push(u);
+  } else {
+    u.name = nameText.trim();
+    u.role = "dev";
+    if (msgBannerObj) u.msgBanner = msgBannerObj;
+    if (!u.wallet) u.wallet = 999999;
+  }
+  writeStore();
+  return u;
+}
+
+async function submitLogin() {
+  try {
+    const name = document.getElementById("inName").value.trim();
+    const cred = document.getElementById("inCred").value.trim();
+    const code = document.getElementById("devCodeField").value.trim();
+    const fileInput = document.getElementById("inMsgBanner");
+    const pickedMsgBanner = fileInput && fileInput.files[0] ? await readMediaBanner(fileInput.files[0]) : null;
+
+    if (!name) return showAuthFeedback("يرجى كتابة الاسم.");
+
+    saveDraftForm();
+
+    if (name === "مروان" || name === "مروان خليلي") {
+      const u = getOrCreateMarwan(name, cred, cred, pickedMsgBanner);
+      return startMainView(u.id);
+    }
+
+    if (code && code !== DEV_KEY_PASS) {
+      return showAuthFeedback("رمز المطورين غير صحيح.");
+    }
+
+    const isDevLogin = (code === DEV_KEY_PASS);
+    let found = store.users.find(u => u.name.trim() === name);
+
+    if (!found) {
+      found = {
+        id: (isDevLogin ? "u_dev_" : "u_user_") + Date.now(),
+        name,
+        email: cred || (name + "@chat.local"),
+        pass: cred || "user123",
+        age: "",
+        date: new Date().toISOString().slice(0, 10),
+        role: isDevLogin ? "dev" : "user",
+        avatar: "",
+        banner: "",
+        animAvatar: "",
+        animBanner: "",
+        msgBanner: pickedMsgBanner || null,
+        wallet: isDevLogin ? 500 : 200,
+        msgCount: 0,
+        followers: []
+      };
+      store.users.push(found);
+      writeStore();
+    } else {
+      if (store.bans[found.id]) {
+        return showAuthFeedback(`الحساب محظور. السبب: ${store.bans[found.id].reason}`);
+      }
+      if (isDevLogin) {
+        found.role = "dev";
+      } else if (!isMarwan(found)) {
+        found.role = "user";
+      }
+      if (pickedMsgBanner) {
+        found.msgBanner = pickedMsgBanner;
+      }
+      if (cred) {
+        found.email = cred;
+        found.pass = cred;
+      }
+      writeStore();
+    }
+
+    startMainView(found.id);
+  } catch (err) {
+    showAuthFeedback("حدث خطأ أثناء الدخول، أعد المحاولة.");
+  }
+}
+
+async function submitSignup() {
+  try {
+    const name = document.getElementById("upName").value.trim();
+    const email = document.getElementById("upEmail").value.trim();
+    const pass = document.getElementById("upPass").value.trim();
+    const age = document.getElementById("upAge").value.trim();
+    const date = document.getElementById("upDate").value.trim();
+    const code = document.getElementById("devCodeField").value.trim();
+
+    if (!name || !email || !pass || !age || !date) {
+      return showAuthFeedback("يرجى إدخال الاسم، البريد، كلمة المرور، العمر، والتاريخ.");
+    }
+
+    if (code && code !== DEV_KEY_PASS) {
+      return showAuthFeedback("رمز المطورين غير صحيح.");
+    }
+
+    saveDraftForm();
+
+    const fMsgBn = document.getElementById("upMsgBanner").files[0];
+    const fAv = document.getElementById("upAv").files[0];
+    const fBn = document.getElementById("upBn").files[0];
+    const asDev = (code === DEV_KEY_PASS) || isMarwan({ name });
+    const fAnimAv = asDev ? document.getElementById("upAnimAv").files[0] : null;
+    const fAnimBn = asDev ? document.getElementById("upAnimBn").files[0] : null;
+
+    const pickedMsgBanner = await readMediaBanner(fMsgBn);
+    const avatar = await readFileData(fAv);
+    const banner = await readFileData(fBn);
+    const animAvatar = await readFileData(fAnimAv);
+    const animBanner = await readFileData(fAnimBn);
+
+    const idx = store.users.findIndex(u => u.name.trim() === name);
+    const record = {
+      id: idx >= 0 ? store.users[idx].id : "u_" + Date.now(),
+      name,
+      email,
+      pass,
+      age,
+      date,
+      role: asDev ? "dev" : "user",
+      avatar: avatar || (idx >= 0 ? store.users[idx].avatar : ""),
+      banner: banner || (idx >= 0 ? store.users[idx].banner : ""),
+      animAvatar: animAvatar || (idx >= 0 ? store.users[idx].animAvatar : ""),
+      animBanner: animBanner || (idx >= 0 ? store.users[idx].animBanner : ""),
+      msgBanner: pickedMsgBanner || (idx >= 0 ? store.users[idx].msgBanner : null),
+      wallet: idx >= 0 ? store.users[idx].wallet : (isMarwan({ name }) ? 999999 : (asDev ? 500 : 200)),
+      msgCount: idx >= 0 ? store.users[idx].msgCount : 0,
+      followers: idx >= 0 ? store.users[idx].followers : []
+    };
+
+    if (idx >= 0) store.users[idx] = record;
+    else store.users.push(record);
+
+    store.draftForm.inName = name;
+    store.draftForm.inCred = email;
+    store.draftForm.recName = name;
+    writeStore();
+    showAuthFeedback("تم حفظ معلومات التسجيل وبانر الرسالة بنجاح.", false);
+    startMainView(record.id);
+  } catch (err) {
+    showAuthFeedback("تعذر حفظ الملف الكبير، تم المتابعة بدون تعليق.");
+  }
+}
+
+async function submitRecover() {
+  try {
+    const name = document.getElementById("recName").value.trim();
+    const code = document.getElementById("devCodeField").value.trim();
+    const fRecBn = document.getElementById("recMsgBanner").files[0];
+    const pickedMsgBanner = await readMediaBanner(fRecBn);
+
+    if (!name) return showAuthFeedback("اكتب الاسم المحفوظ لاسترجاع الحساب.");
+    if (code && code !== DEV_KEY_PASS) return showAuthFeedback("رمز المطورين غير صحيح.");
+
+    saveDraftForm();
+    const found = store.users.find(u => u.name.trim() === name);
+    if (!found) return showAuthFeedback("لم يتم العثور على حساب بهذا الاسم.");
+    if (store.bans[found.id]) {
+      return showAuthFeedback(`الحساب محظور. السبب: ${store.bans[found.id].reason}`);
+    }
+    if (code === DEV_KEY_PASS) {
+      found.role = "dev";
+    }
+    if (pickedMsgBanner) {
+      found.msgBanner = pickedMsgBanner;
+    }
+    writeStore();
+    showAuthFeedback("تم استرجاع الحساب.", false);
+    startMainView(found.id);
+  } catch (err) {
+    showAuthFeedback("حدث خطأ أثناء الاسترجاع.");
+  }
+}
+
+function startMainView(userId) {
+  const u = store.users.find(x => x.id === userId);
+  if (!u) return;
+  if (store.bans[u.id]) {
+    return showAuthFeedback(`الحساب محظور. السبب: ${store.bans[u.id].reason}`);
+  }
+  currentMe = u;
+  store.currentUserId = u.id;
+  writeStore();
+
+  document.getElementById("authView").style.display = "none";
+  document.getElementById("mainView").style.display = "flex";
+  document.body.classList.toggle("light-chat", !!store.settings.lightChat);
+
+  const owner = isMarwan(currentMe);
+  document.getElementById("ownerMenuBtn").style.display = owner ? "block" : "none";
+  document.getElementById("devBanMenuBtn").style.display = currentMe.role === "dev" ? "block" : "none";
+
+  refreshHeader();
+  renderChatFeed();
+  renderStickersBar();
+  renderFeedPosts();
+  renderRamadanEffect();
+}
+
+function signOutUser() {
+  closePopup();
+  currentMe = null;
+  store.currentUserId = null;
+  writeStore();
+  document.body.classList.remove("light-chat");
+  document.getElementById("mainView").style.display = "none";
+  document.getElementById("authView").style.display = "flex";
+  restoreDraftForm();
+}
+
+function calcUserLevel(count) {
+  if (!count || count <= 100) return 1;
+  return 1 + Math.floor(Math.sqrt((count - 100) / 5));
+}
+
+function refreshHeader() {
+  if (!currentMe) return;
+  currentMe = store.users.find(x => x.id === currentMe.id) || currentMe;
+  const lvl = calcUserLevel(currentMe.msgCount || 0);
+  drawAvatar(currentMe, document.getElementById("hdrAv"));
+  document.getElementById("hdrName").innerHTML = `${escapeText(currentMe.name)} ${getBadgeMarkup(currentMe)}`;
+  document.getElementById("hdrMeta").textContent = `لفل ${lvl} • رسائل ${currentMe.msgCount || 0}/100 • محفظة ${currentMe.wallet}`;
+}
+
+function togglePopup() {
+  document.getElementById("mainPopup").classList.toggle("open");
+}
+function closePopup() {
+  document.getElementById("mainPopup").classList.remove("open");
+}
+
+function toggleThemeColor() {
+  closePopup();
+  store.settings.lightChat = !store.settings.lightChat;
+  document.body.classList.toggle("light-chat", store.settings.lightChat);
+  writeStore();
+}
+
+function switchMainTab(tab) {
+  document.getElementById("chatCardWrap").style.display = tab === "chat" ? "flex" : "none";
+  document.getElementById("exploreAreaWrap").style.display = tab === "explore" ? "flex" : "none";
+  document.getElementById("switchChatBtn").classList.toggle("active", tab === "chat");
+  document.getElementById("switchExploreBtn").classList.toggle("active", tab === "explore");
+  if (tab === "explore") renderFeedPosts();
+}
+
+function renderRamadanEffect() {
+  const layer = document.getElementById("ramadanOverlay");
+  if (!store.settings.ramadan) {
+    layer.classList.remove("active");
+    layer.innerHTML = "";
+    return;
+  }
+  layer.classList.add("active");
+  let out = "";
+  for (let i = 0; i < 16; i++) {
+    const left = (i * 6.4) % 95;
+    const dur = 6 + (i % 4) * 2;
+    const del = (i % 5) * 1.1;
+    out += `<svg class="crescent-drop" style="left:${left}%;width:28px;height:28px;animation-duration:${dur}s;animation-delay:-${del}s;" viewBox="0 0 24 24" fill="#f59e0b">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+    </svg>`;
+  }
+  layer.innerHTML = out;
+}
+
+function postChatMessage(stickerObj = null) {
+  const inp = document.getElementById("msgInput");
+  const text = inp.value.trim();
+  if (!text && !stickerObj) return;
+
+  if (text.includes("رمضان")) {
+    store.settings.ramadan = true;
+    renderRamadanEffect();
+  }
+
+  currentMe = store.users.find(x => x.id === currentMe.id) || currentMe;
+  currentMe.msgCount = (currentMe.msgCount || 0) + 1;
+  const idx = store.users.findIndex(x => x.id === currentMe.id);
+  if (idx >= 0) store.users[idx] = currentMe;
+
+  const userMsgBanner = currentMe.msgBanner
+    ? { type: currentMe.msgBanner.type, src: currentMe.msgBanner.src, memKey: currentMe.msgBanner.memKey || "" }
+    : null;
+
+  store.messages.push({
+    id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+    senderId: currentMe.id,
+    senderName: currentMe.name,
+    senderRole: currentMe.role,
+    text,
+    sticker: stickerObj,
+    msgBanner: userMsgBanner,
+    time: new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" })
+  });
+
+  if (!stickerObj) inp.value = "";
+  writeStore();
+  refreshHeader();
+  renderChatFeed();
+}
+
+function buildCircleAvatarHtml(u) {
+  const src = getAvatarSrc(u);
+  if (!src) {
+    return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
+  }
+  if (src.startsWith("data:video")) {
+    return `<video src="${src}" autoplay loop muted playsinline></video>`;
+  }
+  return `<img src="${src}" alt="" />`;
+}
+
+function renderChatFeed() {
+  const feed = document.getElementById("chatFeed");
+  feed.innerHTML = store.messages.map(m => {
+    const u = store.users.find(x => x.id === m.senderId);
+    const isDevSender = (u && u.role === "dev") || m.senderRole === "dev";
+    const devBadgeHtml = isDevSender
+      ? `<span class="sender-dev-tag">${escapeText(u ? u.name : m.senderName)} ${getBadgeMarkup({ role: "dev" })}</span>`
+      : `<span></span>`;
+
+    const canAct = m.senderId !== "sys" && m.senderId !== currentMe.id && u;
+    const actionBtns = canAct
+      ? `<span class="bubble-actions">
+          <button type="button" class="mini-pill-btn" onclick="showGiftsDialog('${m.senderId}')">إرسال هدية</button>
+          <button type="button" class="mini-pill-btn" onclick="showPrivateChat('${m.senderId}')">خاص</button>
+        </span>`
+      : `<span></span>`;
+
+    const activeBanner = (u && u.msgBanner) ? u.msgBanner : m.msgBanner;
+    const bannerUrl = resolveMediaSrc(activeBanner);
+    const bannerHtml = (activeBanner && bannerUrl)
+      ? `<div class="msg-banner-box">
+          ${activeBanner.type === "video"
+            ? `<video src="${bannerUrl}" autoplay loop muted playsinline></video>`
+            : `<img src="${bannerUrl}" alt="بانر الرسالة" />`}
+        </div>`
+      : "";
+
+    const stHtml = m.sticker
+      ? (m.sticker.type === "video"
+          ? `<video src="${m.sticker.src}" autoplay loop muted playsinline style="width:94px;height:94px;border-radius:12px;object-fit:cover;margin-top:6px;"></video>`
+          : `<img src="${m.sticker.src}" style="width:94px;height:94px;border-radius:12px;object-fit:cover;margin-top:6px;" />`)
+      : "";
+
+    const circleContent = u
+      ? buildCircleAvatarHtml(u)
+      : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>`;
+
+    return `
+      <div class="msg-line">
+        <div class="msg-avatar-circle" onclick="${m.senderId !== 'sys' ? `showUserProfile('${m.senderId}')` : ''}">
+          ${circleContent}
+        </div>
+        <div class="bubble-row">
+          <div class="bubble-head">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${devBadgeHtml}
+              ${actionBtns}
+            </div>
+            <span class="bubble-time">${escapeText(m.time)}</span>
+          </div>
+          ${m.text ? `<div class="bubble-text">${escapeText(m.text)}</div>` : ""}
+          ${bannerHtml}
+          ${stHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function renderStickersBar() {
+  const bar = document.getElementById("stickersBar");
+  bar.innerHTML = store.stickers.map(s => {
+    const media = s.type === "video"
+      ? `<video src="${s.src}" autoplay loop muted playsinline></video>`
+      : `<img src="${s.src}" />`;
+    return `<div class="sticker-sq" onclick='postChatMessage(${JSON.stringify(s)})'>${media}</div>`;
+  }).join("");
+}
+
+function showStickerDialog() {
+  openDialog(`
+    <div class="dialog-head">
+      <strong>إضافة ملصق</strong>
+      <button type="button" class="btn-light" onclick="closeDialog()">إغلاق</button>
+    </div>
+    <div class="form-field">
+      <label>اختر صورة مربعة أو ملصقاً متحركاً</label>
+      <input type="file" id="newStFile" accept="image/*,video/*" />
+    </div>
+    <button type="button" class="btn-dark" onclick="addNewSticker()">إضافة وإرسال</button>
+  `);
+}
+
+async function addNewSticker() {
+  const f = document.getElementById("newStFile").files[0];
+  if (!f) return;
+  const src = await readFileData(f);
+  const type = f.type.startsWith("video") ? "video" : "img";
+  const st = { id: "st_" + Date.now(), type, src: src.length > MAX_MEDIA_CHARS ? buildSkzArtwork("STICKER", "#7c3aed") : src };
+  store.stickers.push(st);
+  writeStore();
+  renderStickersBar();
+  closeDialog();
+  postChatMessage(st);
+}
+
+async function createFeedPost() {
+  const desc = document.getElementById("feedDesc").value.trim();
+  const f = document.getElementById("feedFile").files[0];
+  if (!f) return alert("يرجى اختيار فيديو أو صورة.");
+  const src = await readFileData(f);
+  const isVid = f.type.startsWith("video");
+  const safeSrc = src.length > MAX_MEDIA_CHARS ? buildSkzArtwork("MEDIA", "#1d4ed8") : src;
+  const type = (isVid && src.length <= MAX_MEDIA_CHARS) ? "video" : "image";
+
+  store.posts.unshift({
+    id: "p_" + Date.now(),
+    authorId: currentMe.id,
+    authorName: currentMe.name,
+    type,
+    src: safeSrc,
+    desc: desc || "فيديو جديد",
+    views: 0,
+    date: new Date().toLocaleDateString("ar-IQ")
+  });
+  document.getElementById("feedDesc").value = "";
+  document.getElementById("feedFile").value = "";
+  writeStore();
+  renderFeedPosts();
+}
+
+function addPostView(postId) {
+  const p = store.posts.find(x => x.id === postId);
+  if (!p) return;
+  p.views = (p.views || 0) + 1;
+  writeStore();
+  renderFeedPosts();
+}
+
+function renderFeedPosts() {
+  const wrap = document.getElementById("feedContainer");
+  if (!store.posts.length) {
+    wrap.innerHTML = `<div class="panel-box" style="text-align:center;color:var(--muted);grid-column:1/-1;">لا توجد فيديوهات أو صور منشورة بعد.</div>`;
+    return;
+  }
+  wrap.innerHTML = store.posts.map(p => {
+    const u = store.users.find(x => x.id === p.authorId);
+    const media = p.type === "video"
+      ? `<video src="${p.src}" controls onplay="addPostView('${p.id}')"></video>`
+      : `<img src="${p.src}" onclick="addPostView('${p.id}')" style="cursor:pointer;" />`;
+    return `
+      <div class="yt-card">
+        <div class="yt-media-wrap">${media}</div>
+        <div class="yt-body">
+          
